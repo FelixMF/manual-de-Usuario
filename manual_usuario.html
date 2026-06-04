@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manual de usuario — Terminal VFM Petroecuador (Campo Pucuna)</title>
+  <style>
+    :root {
+      --primary: #0d47a1;
+      --bg: #f1f3f4;
+      --surface: #ffffff;
+      --border: #d8dee6;
+      --text: #1b2430;
+      --muted: #667a8a;
+      --success: #16a34a;
+      --warning: #f59e0b;
+      --danger: #dc2626;
+      --code-bg: #f0f4f8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 15px;
+    }
+    .layout { display: flex; min-height: 100vh; }
+    nav.toc {
+      width: 280px;
+      background: #eef2f5;
+      border-right: 1px solid var(--border);
+      padding: 24px 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+    nav.toc h2 {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+    nav.toc a {
+      display: block;
+      padding: 6px 10px;
+      color: #334155;
+      text-decoration: none;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+    nav.toc a:hover { background: #dde5ec; }
+    nav.toc .brand { margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+    nav.toc .brand-title { font-size: 1.35rem; font-weight: 800; color: var(--primary); line-height: 1.1; }
+    nav.toc .brand-sub { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    main { flex: 1; max-width: 920px; padding: 32px 40px 80px; }
+    h1 { font-size: 2rem; color: var(--primary); margin: 0 0 8px; font-weight: 800; }
+    .lead { color: var(--muted); font-size: 1.05rem; margin-bottom: 28px; }
+    h2 {
+      font-size: 1.45rem; color: #0f2f66; margin: 40px 0 14px;
+      padding-top: 8px; border-top: 2px solid var(--border);
+    }
+    h2:first-of-type { border-top: none; margin-top: 0; }
+    h3 { font-size: 1.1rem; color: var(--primary); margin: 24px 0 10px; }
+    p { margin: 0 0 12px; }
+    ul, ol { margin: 0 0 16px; padding-left: 1.4rem; }
+    li { margin-bottom: 6px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px 20px; margin: 16px 0; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .card.info { border-left: 4px solid var(--primary); }
+    .card.warn { border-left: 4px solid var(--warning); background: #fffbeb; }
+    .card.ok { border-left: 4px solid var(--success); background: #f0fdf4; }
+    table {
+      width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 12px 0 20px;
+    }
+    th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+    th { background: #f8fafc; color: #3a4e66; font-size: 0.78rem; text-transform: uppercase; }
+    .ui-label {
+      display: inline-block;
+      background: #e8f0fe;
+      color: #0b3d91;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9em;
+    }
+    .steps { counter-reset: step; list-style: none; padding: 0; }
+    .steps li {
+      counter-increment: step;
+      position: relative;
+      padding-left: 44px;
+      margin-bottom: 18px;
+    }
+    .steps li::before {
+      content: counter(step);
+      position: absolute; left: 0;
+      width: 28px; height: 28px;
+      background: var(--primary); color: white;
+      border-radius: 50%; text-align: center;
+      line-height: 28px; font-weight: 700; font-size: 0.85rem;
+    }
+    .screens { display: grid; gap: 12px; }
+    .screen-item {
+      display: flex; gap: 14px; align-items: flex-start;
+      padding: 12px; background: #f8fafc;
+      border-radius: 8px; border: 1px solid var(--border);
+    }
+    .screen-item strong { min-width: 180px; color: var(--primary); }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 600;
+    }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-bad { background: #fee2e2; color: #991b1b; }
+    figure.screenshot-placeholder {
+      margin: 16px 0;
+      padding: 28px;
+      background: #f8fafc;
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    footer {
+      margin-top: 48px; padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem; color: var(--muted);
+    }
+    @media (max-width: 900px) {
+      .layout { flex-direction: column; }
+      nav.toc { width: 100%; height: auto; position: static; }
+      main { padding: 20px 18px 60px; }
+    }
+    @media print { nav.toc { display: none; } main { max-width: 100%; } }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <nav class="toc" aria-label="Índice">
+    <div class="brand">
+      <div class="brand-title">Petroecuador</div>
+      <div class="brand-sub">Manual de usuario · VFM Pucuna</div>
+    </div>
+    <h2>Contenido</h2>
+    <a href="#intro">1. Qué es esta aplicación</a>
+    <a href="#acceso">2. Cómo acceder</a>
+    <a href="#pantalla">3. Pantalla general</a>
+    <a href="#flujo">4. Flujo de trabajo habitual</a>
+    <a href="#tablero">5. Tablero principal</a>
+    <a href="#entrenamiento">6. Panel de entrenamiento</a>
+    <a href="#prediccion">7. Predicción</a>
+    <a href="#modelos">8. Activos del modelo</a>
+    <a href="#variables">9. Variables que usa el sistema</a>
+    <a href="#excel">10. Uso con archivos Excel</a>
+    <a href="#errores">11. Mensajes y qué hacer</a>
+    <a href="#soporte">12. Soporte</a>
+  </nav>
+
+  <main>
+    <h1>Manual de usuario</h1>
+    <p class="lead">
+      Guía para operar la <strong>Terminal de motores VFM</strong> (Motor VFM v2.4) del campo
+      <strong>Pucuna</strong> cuando la aplicación ya está instalada y en línea.
+      No requiere acceso al servidor ni al código fuente: todo se hace desde el navegador.
+    </p>
+
+    <section id="intro">
+      <h2>1. Qué es esta aplicación</h2>
+      <p>
+        El sistema estima el <strong>flujo de gas asociado (GAS)</strong> del pozo o activo
+        identificado como <strong>P</strong>, en unidades <strong>MSCFD</strong> (miles de pies cúbicos
+        estándar por día), a partir de mediciones operativas habituales:
+      </p>
+      <ul>
+        <li>Producción de petróleo</li>
+        <li>Producción o corte de agua</li>
+        <li>Presión</li>
+        <li>Temperatura</li>
+      </ul>
+      <p>
+        La herramienta combina un <strong>modelo de aprendizaje automático</strong> (red neuronal)
+        con una interfaz web donde usted puede:
+      </p>
+      <ul>
+        <li><strong>Entrenar</strong> el modelo con datos históricos ya cargados en el sistema.</li>
+        <li><strong>Predecir</strong> el gas para periodos nuevos y comparar con valores reales si existen.</li>
+        <li><strong>Consultar</strong> la calidad del modelo (R², MAE) y su estado (activo o no disponible).</li>
+        <li><strong>Descargar</strong> un archivo Excel con los resultados de una predicción.</li>
+      </ul>
+      <div class="card info">
+        <strong>A quién va dirigido este manual:</strong> ingenieros de producción, analistas de reservorios
+        o personal de campo que utilizan la terminal desplegada por TI o por el equipo del proyecto.
+        La carga inicial de datos en el servidor la realiza normalmente el administrador del sistema.
+      </div>
+    </section>
+
+    <section id="acceso">
+      <h2>2. Cómo acceder</h2>
+      <h3>Requisitos en su equipo</h3>
+      <ul>
+        <li>Navegador actualizado (Chrome, Edge o Firefox recomendados).</li>
+        <li>Conexión a la red corporativa o VPN que permita llegar al servidor donde está publicada la aplicación.</li>
+        <li>Permiso de acceso otorgado por su área (si la organización usa autenticación, use las credenciales que le entreguen).</li>
+      </ul>
+
+      <h3>Abrir la aplicación</h3>
+      <ol class="steps">
+        <li>
+          Abra el navegador y escriba la <strong>dirección web (URL)</strong> que le proporcionó
+          el administrador. Ejemplo genérico: <em>https://vfm-pucuna.petroecuador.local</em>
+          (la dirección real puede ser distinta en su entorno).
+        </li>
+        <li>
+          La pantalla de inicio corresponde al <span class="ui-label">Tablero Principal</span>.
+          En la esquina superior izquierda verá <strong>Petroecuador</strong> y el subtítulo
+          <em>Terminal de motores VFM</em>.
+        </li>
+        <li>
+          Si la página no carga, no intente reinstalar nada en su PC: comuníquese con soporte
+          indicando la URL, la hora del intento y una captura del error del navegador.
+        </li>
+      </ol>
+
+      <div class="card warn">
+        Este manual <strong>no describe</strong> cómo instalar servidores, bases de datos ni
+        actualizar el programa. Esas tareas las realiza el equipo de infraestructura o despliegue.
+      </div>
+    </section>
+
+    <section id="pantalla">
+      <h2>3. Pantalla general</h2>
+      <p>Todas las secciones comparten la misma estructura:</p>
+
+      <h3>Menú lateral (izquierda)</h3>
+      <div class="screens">
+        <div class="screen-item">
+          <strong>Tablero Principal</strong>
+          <span>Vista resumen: indicadores, gráfico comparativo y tabla de modelos disponibles.</span>
+        </div>
+        <div class="screen-item">
+          <strong>Panel de Entrenamiento</strong>
+          <span>Inicia el proceso de aprendizaje del modelo con los datos históricos del campo Pucuna.</span>
+        </div>
+        <div class="screen-item">
+          <strong>Predicción</strong>
+          <span>Ejecuta el cálculo de gas sobre datos nuevos y muestra tablas y gráficos de salida.</span>
+        </div>
+        <div class="screen-item">
+          <strong>Activos del Modelo</strong>
+          <span>Detalle de métricas y versión del modelo del activo P.</span>
+        </div>
+      </div>
+
+      <h3>Barra superior</h3>
+      <ul>
+        <li><strong>Motor VFM v2.4</strong> — identificación de la versión en pantalla.</li>
+        <li>Campo de búsqueda y botones como <em>Ejecutar Inferencia</em> o <em>Exportar Logs</em> son elementos de la interfaz; la inferencia real se hace en la sección <span class="ui-label">Predicción</span>.</li>
+        <li>El título grande de cada página (por ejemplo <em>Analítica de Producción</em> o <em>Ejecución en Tiempo Real</em>) indica en qué módulo está.</li>
+      </ul>
+
+      <h3>Mensajes de error o éxito</h3>
+      <p>
+        Si algo falla, aparece un recuadro rojo en la parte superior del contenido con el detalle
+        (por ejemplo «Error de conexión» o «Backend devolvió error»). Léalo completo antes de reintentar.
+        Los mensajes en verde confirman operaciones exitosas cuando el sistema los muestra.
+      </p>
+    </section>
+
+    <section id="flujo">
+      <h2>4. Flujo de trabajo habitual</h2>
+      <p>Orden recomendado para un usuario que opera el sistema por primera vez en un entorno ya desplegado:</p>
+      <ol class="steps">
+        <li>
+          <strong>Verificar en el Tablero</strong> que exista al menos un modelo con estado
+          <span class="badge badge-ok">Activo</span> en la tabla «Biblioteca de Modelos».
+          Si todos aparecen como inactivos, debe entrenar primero (paso 2).
+        </li>
+        <li>
+          <strong>Entrenar el modelo</strong> en <span class="ui-label">Panel de Entrenamiento</span>
+          cuando haya datos nuevos de histórico o cuando el administrador indique que se actualizó la base de datos.
+        </li>
+        <li>
+          <strong>Ejecutar la predicción</strong> en <span class="ui-label">Predicción</span>
+          con los datos de entrada que el sistema ya tiene cargados (flujo normal) o con un Excel (alternativa).
+        </li>
+        <li>
+          <strong>Revisar resultados</strong>: tabla en pantalla, gráfico de señal y descarga del Excel si necesita compartir o archivar.
+        </li>
+        <li>
+          <strong>Validar en el Tablero</strong> subiendo, si aplica, un archivo de predicción con hojas de datos reales
+          para comparar medido vs predicho en el gráfico «Análisis de predicción de flujo».
+        </li>
+      </ol>
+      <div class="card ok">
+        En operación diaria, lo más frecuente es solo el paso 3 (predicción), siempre que el modelo
+        siga activo y los datos de entrada estén actualizados por el administrador.
+      </div>
+    </section>
+
+    <section id="tablero">
+      <h2>5. Tablero principal</h2>
+      <p>Es la pantalla que ve al entrar a la URL de la aplicación.</p>
+
+      <h3>Tarjetas superiores</h3>
+      <p>
+        Muestran indicadores de referencia (tasa de flujo, confianza, salud del sistema, nodos).
+        Parte de estos valores son ilustrativos en la interfaz; para decisiones operativas use
+        los resultados concretos de <strong>Predicción</strong> y la tabla de modelos inferior.
+      </p>
+
+      <h3>Gráfico «Análisis de predicción de flujo»</h3>
+      <p>Sirve para comparar visualmente dos series:</p>
+      <ul>
+        <li><strong>Demanda medida</strong> — valores reales de referencia.</li>
+        <li><strong>Demanda predicha</strong> — salida del modelo sobre los datos de entrada.</li>
+      </ul>
+      <ol class="steps">
+        <li>En el formulario del gráfico, pulse <strong>Seleccionar archivo</strong> y elija su libro Excel de predicción (formato .xlsx o .xls).</li>
+        <li>Confirme el nombre de la hoja de entrada (por defecto suele ser <em>DATOS</em>).</li>
+        <li>Confirme el nombre de la hoja con valores reales (por defecto suele ser <em>REAL</em>).</li>
+        <li>En <strong>Puntos</strong> indique cuántos puntos quiere ver en el gráfico (entre 5 y 500; 60 es un valor habitual).</li>
+        <li>Pulse <span class="ui-label">Actualizar</span> y espere a que se dibuje el gráfico.</li>
+      </ol>
+      <p>
+        Debajo del gráfico puede aparecer un mensaje de estado (por ejemplo confirmando cuántos
+        puntos se graficaron o si hubo un problema al leer el archivo).
+      </p>
+
+      <h3>Tabla «Biblioteca de Modelos»</h3>
+      <table>
+        <thead>
+          <tr><th>Columna</th><th>Qué significa para usted</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Identificador</td><td>Activo modelado (en Pucuna: <strong>P</strong>).</td></tr>
+          <tr><td>Versión / Fecha</td><td>Cuándo se entrenó por última vez el modelo.</td></tr>
+          <tr><td>R² Cuadrado</td><td>Calidad del ajuste (más cercano a 100 % es mejor).</td></tr>
+          <tr><td>MAE</td><td>Error medio absoluto; valores más bajos indican menor desviación típica.</td></tr>
+          <tr><td>Estado</td><td><span class="badge badge-ok">Activo</span> = listo para predecir; inactivo = debe entrenar de nuevo.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="entrenamiento">
+      <h2>6. Panel de entrenamiento</h2>
+      <p>
+        Título en pantalla: <em>Sesión de Entrenamiento</em>. Aquí el sistema aprende patrones
+        a partir del histórico del campo Pucuna.
+      </p>
+
+      <h3>Antes de entrenar</h3>
+      <ul>
+        <li>
+          En el panel izquierdo <strong>Fuente de Datos</strong> debe indicarse PostgreSQL — Campo Pucuna
+          y las variables de entrada (petróleo, agua, presión, temperatura → gas).
+        </li>
+        <li>
+          Revise la línea <strong>Estado BD</strong>: idealmente dirá que la base está conectada
+          y mostrará cuántos registros hay disponibles para entrenar. Si dice que no hay conexión,
+          avise a soporte; no podrá entrenar hasta que el administrador restablezca el servicio.
+        </li>
+        <li>
+          El recuadro verde indica que <strong>no necesita subir Excel</strong> si los datos ya están
+          en el servidor (caso habitual en producción).
+        </li>
+      </ul>
+
+      <h3>Entrenar con datos del servidor (procedimiento normal)</h3>
+      <ol class="steps">
+        <li>Vaya a <span class="ui-label">Panel de Entrenamiento</span> en el menú lateral.</li>
+        <li>Deje vacío el campo <strong>Excel opcional</strong>.</li>
+        <li>Pulse <span class="ui-label">Iniciar Motor de Entrenamiento</span>.</li>
+        <li>No cierre el navegador: el proceso puede tardar varios minutos (validación por particiones).</li>
+        <li>
+          Al terminar, aparecerá la sección <strong>Entrenamiento Completado Exitosamente</strong>
+          con tarjetas del activo <strong>P</strong>, el porcentaje de R² y un mini gráfico de la tendencia por fold.
+        </li>
+      </ol>
+
+      <h3>Qué ignorar en esta pantalla</h3>
+      <div class="card warn">
+        Los campos de <em>Tamaño de lote</em>, <em>Épocas</em>, botones ADAM/SGD y la lista de checkboxes
+        de «Ingeniería de Variables» son referencia visual en la versión actual: el entrenamiento real
+        usa la configuración definida por el equipo de despliegue. No es necesario modificarlos para operar el sistema.
+      </div>
+
+      <h3>Después del entrenamiento</h3>
+      <p>
+        Vuelva al <span class="ui-label">Tablero Principal</span> y confirme que el modelo P aparece como
+        <span class="badge badge-ok">Activo</span>. Ya puede ir a <span class="ui-label">Predicción</span>.
+      </p>
+    </section>
+
+    <section id="prediccion">
+      <h2>7. Predicción</h2>
+      <p>
+        Título en pantalla: <em>Ejecución en Tiempo Real</em>. Aquí obtiene las estimaciones de gas
+        para el periodo cargado en el sistema.
+      </p>
+
+      <h3>Predicción con datos del servidor (procedimiento normal)</h3>
+      <ol class="steps">
+        <li>Abra <span class="ui-label">Predicción</span> en el menú lateral.</li>
+        <li>
+          Lea el mensaje verde: indica que la predicción tomará las entradas ya almacenadas
+          y guardará los resultados en el sistema.
+        </li>
+        <li>
+          Observe <strong>Estado BD</strong> bajo el formulario: debe indicar conexión y cantidad de
+          filas de entrada (por ejemplo «BD conectada · 120 filas de entrada»). Si muestra 0 filas,
+          solicite al administrador que actualice los datos de predicción.
+        </li>
+        <li>No adjunte archivo en <strong>Excel opcional</strong>.</li>
+        <li>Pulse <span class="ui-label">Ejecutar Predicción desde BD</span>.</li>
+        <li>
+          Cuando finalice, revise:
+          <ul>
+            <li>El gráfico <strong>Varianza de señal de salida</strong> (predicho vs referencia si existe).</li>
+            <li>La tabla <strong>Resultado de inferencia</strong> con todas las columnas devueltas.</li>
+            <li>El contador de filas procesadas.</li>
+          </ul>
+        </li>
+        <li>
+          Si necesita el archivo para correo o informe, pulse <span class="ui-label">Descargar XLSX</span>.
+          El navegador guardará un Excel con nombre que incluye fecha y hora.
+        </li>
+      </ol>
+
+      <h3>Interpretación rápida de la tabla</h3>
+      <ul>
+        <li><strong>FECHA</strong> — día u hora de la observación.</li>
+        <li>Columnas de entrada — petróleo, agua, presión, temperatura según el caso.</li>
+        <li><strong>GAS</strong> (o columna de predicción equivalente) — valor estimado por el modelo en MSCFD.</li>
+        <li>Si hay columna de valor real o referencia, úsela para comparar desviación.</li>
+      </ul>
+    </section>
+
+    <section id="modelos">
+      <h2>8. Activos del modelo</h2>
+      <p>
+        Título en pantalla: <em>Biblioteca de Modelos</em>. Lista los modelos que el servidor tiene disponibles.
+      </p>
+      <ol class="steps">
+        <li>Entre a <span class="ui-label">Activos del Modelo</span> desde el menú lateral.</li>
+        <li>Espere a que la tabla termine de cargar (deja de mostrar el indicador de espera).</li>
+        <li>Haga clic en una fila del activo <strong>P</strong>.</li>
+        <li>
+          En el panel derecho <strong>Contexto del Modelo</strong> verá R², MAE, MSE, número de folds
+          de validación y una descripción de la arquitectura del modelo.
+        </li>
+      </ol>
+      <p>
+        El botón <em>Pasar a Producción</em> puede aparecer deshabilitado: en la versión actual,
+        un modelo ya está en uso operativo cuando su estado es <span class="badge badge-ok">Activo</span> en el tablero.
+      </p>
+      <p>
+        Las tarjetas inferiores (almacenamiento, carga de cómputo) son informativas de la interfaz;
+        para soporte técnico del servidor, contacte al administrador.
+      </p>
+    </section>
+
+    <section id="variables">
+      <h2>9. Variables que usa el sistema</h2>
+      <p>En el campo Pucuna, el modelo trabaja con las siguientes magnitudes:</p>
+      <table>
+        <thead>
+          <tr><th>Variable en pantalla / reporte</th><th>Rol</th><th>Nota</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>FECHA</td><td>Marca temporal de cada registro</td><td>Debe ser coherente y ordenada en el tiempo</td></tr>
+          <tr><td>PETROLEO</td><td>Entrada</td><td>Producción o tasa de petróleo</td></tr>
+          <tr><td>AGUA</td><td>Entrada</td><td>Agua producida o relacionada al corte</td></tr>
+          <tr><td>PRESION</td><td>Entrada</td><td>Presión de operación (cabezal / BES)</td></tr>
+          <tr><td>TEMPERATURA</td><td>Entrada</td><td>Temperatura de operación</td></tr>
+          <tr><td>GAS</td><td>Objetivo</td><td>Flujo de gas asociado (MSCFD); lo estima el modelo en predicción</td></tr>
+        </tbody>
+      </table>
+      <p>
+        Usted no configura manualmente las transformaciones internas (rezagos, promedios móviles, etc.):
+        el motor las aplica automáticamente al entrenar y al predecir.
+      </p>
+    </section>
+
+    <section id="excel">
+      <h2>10. Uso con archivos Excel (alternativa)</h2>
+      <p>
+        Si su organización no centralizó los datos en el servidor, o si debe probar un escenario puntual,
+        puede subir un libro Excel desde las pantallas de entrenamiento o predicción.
+      </p>
+
+      <h3>Entrenamiento con Excel</h3>
+      <ol>
+        <li>En <span class="ui-label">Panel de Entrenamiento</span>, use <strong>Excel opcional</strong>.</li>
+        <li>Seleccione el archivo .xlsx o .xls que le entregó el área de datos.</li>
+        <li>Verifique el nombre de la hoja (por defecto suele mostrarse <em>DATASET_LIMPIO</em>; cámbielo si su archivo usa otro nombre).</li>
+        <li>Pulse <span class="ui-label">Iniciar Motor de Entrenamiento</span>.</li>
+      </ol>
+
+      <h3>Predicción con Excel</h3>
+      <ol>
+        <li>En <span class="ui-label">Predicción</span>, adjunte el archivo en <strong>Excel opcional</strong>.</li>
+        <li>Indique la hoja de datos (habitualmente <em>DATOS</em>).</li>
+        <li>Ejecute la predicción y descargue el resultado si se ofrece.</li>
+      </ol>
+
+      <div class="card warn">
+        Los Excel deben respetar las columnas esperadas (fecha, petróleo, agua, presión, temperatura).
+        Si el archivo tiene nombres distintos o hojas incorrectas, el sistema mostrará un error en el recuadro rojo.
+        En ese caso, pida al área de datos la plantilla oficial o que el administrador recargue la información en el servidor.
+      </div>
+    </section>
+
+    <section id="errores">
+      <h2>11. Mensajes y qué hacer</h2>
+      <table>
+        <thead>
+          <tr><th>Lo que ve en pantalla</th><th>Qué puede hacer usted</th><th>Cuándo contactar soporte</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>La página no abre o «no se puede acceder»</td>
+            <td>Compruebe VPN/red; pruebe otro navegador; verifique la URL.</td>
+            <td>Si la red es correcta y persiste el fallo.</td>
+          </tr>
+          <tr>
+            <td>Recuadro rojo: «Error de conexión a backend»</td>
+            <td>Espere unos minutos y recargue la página (F5).</td>
+            <td>Si el error continúa más de 15–30 minutos en horario laboral.</td>
+          </tr>
+          <tr>
+            <td>Estado BD: «sin conexión» o «no disponible»</td>
+            <td>No inicie entrenamiento ni predicción; anote el mensaje exacto.</td>
+            <td>De inmediato: el servicio de datos no está accesible.</td>
+          </tr>
+          <tr>
+            <td>«0 filas de entrada» en predicción</td>
+            <td>Confirme con el administrador que cargaron datos del periodo a evaluar.</td>
+            <td>Si le confirmaron que sí hay datos y sigue en 0.</td>
+          </tr>
+          <tr>
+            <td>Error al predecir: modelo no encontrado</td>
+            <td>Vaya a entrenamiento y complete un entrenamiento exitoso; verifique estado Activo en el tablero.</td>
+            <td>Si el entrenamiento falla repetidamente.</td>
+          </tr>
+          <tr>
+            <td>Entrenamiento muy lento o «timeout»</td>
+            <td>No pulse el botón varias veces; espere hasta el mensaje final o error.</td>
+            <td>Si tras más de 20–30 min no hay respuesta ni mensaje.</td>
+          </tr>
+          <tr>
+            <td>«Descargar XLSX» no funciona o archivo no encontrado</td>
+            <td>Vuelva a ejecutar la predicción y descargue de inmediato.</td>
+            <td>Si se repite en el mismo día sin cerrar sesión.</td>
+          </tr>
+          <tr>
+            <td>Error al subir Excel</td>
+            <td>Revise extensión (.xlsx/.xls), hoja correcta y columnas; pruebe un archivo más pequeño.</td>
+            <td>Si el archivo es el oficial y aún falla.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        Al reportar un incidente, indique: <strong>URL de la aplicación</strong>, <strong>sección del menú</strong>,
+        <strong>texto exacto del error</strong>, <strong>hora</strong> y, si es posible, una <strong>captura de pantalla</strong>.
+      </p>
+    </section>
+
+    <section id="soporte">
+      <h2>12. Soporte</h2>
+      <h3>Qué resuelve el usuario en la aplicación</h3>
+      <ul>
+        <li>Entrenar y volver a entrenar el modelo cuando hay datos nuevos cargados.</li>
+        <li>Ejecutar predicciones y descargar resultados.</li>
+        <li>Comparar gráficos con archivos Excel de predicción propios.</li>
+        <li>Consultar métricas de calidad del modelo (R², MAE).</li>
+      </ul>
+
+      <h3>Qué debe gestionar el administrador / TI</h3>
+      <ul>
+        <li>Publicar la URL y mantener la aplicación en línea.</li>
+        <li>Cargar o actualizar los datos históricos y de predicción en el servidor.</li>
+        <li>Restaurar servicios cuando la base de datos o el motor de cálculo no respondan.</li>
+        <li>Actualizar versiones del programa y copias de seguridad.</li>
+      </ul>
+
+      <div class="card info">
+        <strong>Resumen:</strong> este manual describe el uso de la terminal <em>ya desplegada</em>.
+        Si necesita cambios de infraestructura, nuevos campos o integración con otros sistemas,
+        coordine con el equipo técnico responsable del despliegue de VFM Pucuna en su organización.
+      </div>
+    </section>
+
+    <footer>
+      <p>
+        <strong>Petroecuador — Terminal VFM, Campo Pucuna</strong><br>
+        Manual de usuario para operación en entorno desplegado · Versión 2.0 · Junio 2026
+      </p>
+    </footer>
+  </main>
+</div>
+</body>
+</html>
